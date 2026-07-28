@@ -1,0 +1,5 @@
+setup.py
+vbip.egg-info/PKG-INFO
+vbip.egg-info/SOURCES.txt
+vbip.egg-info/dependency_links.txt
+vbip.egg-info/top_level.txt
