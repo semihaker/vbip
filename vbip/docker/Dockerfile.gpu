@@ -1,0 +1,61 @@
+# ==============================================================================
+# Dockerfile.gpu (NVIDIA CUDA)
+# ==============================================================================
+
+# Use official NVIDIA CUDA image
+FROM nvidia/cuda:12.1.1-cudnn8-runtime-ubuntu22.04
+
+# Set non-interactive timezone
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+WORKDIR /app
+
+# Install system dependencies, Python 3.12, and pip
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    software-properties-common \
+    && add-apt-repository ppa:deadsnakes/ppa \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    python3.12 \
+    python3.12-venv \
+    python3.12-dev \
+    curl \
+    libgl1 \
+    libglib2.0-0 \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Make python3.12 the default python
+RUN ln -s /usr/bin/python3.12 /usr/bin/python
+
+# Install pip
+RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12
+
+# Install PyTorch with CUDA 12.1 support first
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# Install ONNX Runtime GPU
+RUN pip install --no-cache-dir onnxruntime-gpu>=1.17.0
+
+# Install remaining dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY app/ ./app/
+COPY scripts/ ./scripts/
+COPY configs/ ./configs/
+COPY pyproject.toml .
+
+# Create necessary directories
+RUN mkdir -p logs weights datasets exports reports
+
+# Environment variables
+ENV PYTHONPATH=/app
+ENV RETAIL_AI_ENV=production
+ENV RETAIL_AI_GPU__DEVICE=auto
+
+# Expose API port
+EXPOSE 8000
+
+CMD ["python", "-m", "scripts.run_api"]

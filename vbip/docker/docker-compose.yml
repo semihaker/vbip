@@ -1,0 +1,79 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: vbip_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - VBIP_DATABASE__URL=postgresql://vbip:vbip_secret@postgres:5432/vbip
+    volumes:
+      - ../logs:/app/logs
+      - ../weights:/app/weights
+      - ../configs:/app/configs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: vbip_dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    command: ["python", "-m", "scripts.run_dashboard"]
+    environment:
+      - VBIP_API__HOST=api
+      - VBIP_DATABASE__URL=postgresql://vbip:vbip_secret@postgres:5432/vbip
+    volumes:
+      - ../configs:/app/configs
+    depends_on:
+      - api
+
+  pipeline:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: vbip_pipeline
+    restart: unless-stopped
+    command: ["python", "-m", "scripts.run_pipeline"]
+    environment:
+      - VBIP_DATABASE__URL=postgresql://vbip:vbip_secret@postgres:5432/vbip
+      - VBIP_VIDEO__SOURCE=0  # Map to host webcam or RTSP URL
+    volumes:
+      - ../logs:/app/logs
+      - ../weights:/app/weights
+      - ../configs:/app/configs
+    # For webcam access on Linux:
+    # devices:
+    #   - /dev/video0:/dev/video0
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: vbip_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=vbip
+      - POSTGRES_PASSWORD=vbip_secret
+      - POSTGRES_DB=vbip
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vbip"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

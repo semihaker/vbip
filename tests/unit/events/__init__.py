@@ -1,0 +1,1 @@
+"""Olay dağıtıcısı test paketi."""

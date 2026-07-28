@@ -1,0 +1,33 @@
+# ============================================================
+# AI Retail Behavior Analysis Platform — .dockerignore
+# ============================================================
+
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.mypy_cache
+.pytest_cache
+.ruff_cache
+htmlcov
+.coverage
+*.egg-info
+dist
+build
+.idea
+.vscode
+*.md
+!docs/*.md
+notebooks/
+datasets/
+reports/
+exports/
+logs/
+*.log
+.env
+.env.*
+docker-compose*.yml
+Dockerfile*

@@ -1,0 +1,98 @@
+# ============================================================
+# AI Retail Behavior Analysis Platform — .gitignore
+# ============================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+.eggs/
+
+# --- Virtual Environments ---
+.venv/
+venv/
+ENV/
+env/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Environment ---
+.env
+.env.local
+.env.production
+
+# --- Logs ---
+logs/*.log
+logs/*.json
+*.log
+
+# --- Model Weights ---
+weights/*.pt
+weights/*.pth
+weights/*.onnx
+weights/*.engine
+weights/*.trt
+!weights/.gitkeep
+
+# --- Datasets ---
+datasets/*
+!datasets/.gitkeep
+
+# --- Reports ---
+reports/*
+!reports/.gitkeep
+
+# --- Exports ---
+exports/*
+!exports/.gitkeep
+
+# --- Coverage ---
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# --- mypy ---
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# --- pytest ---
+.pytest_cache/
+
+# --- ruff ---
+.ruff_cache/
+
+# --- Docker ---
+docker/*.env
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+notebooks/*.ipynb_checkpoints/
+
+# --- Database ---
+*.db
+*.sqlite3
+
+# --- Misc ---
+*.bak
+*.tmp
+*.temp

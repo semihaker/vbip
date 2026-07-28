@@ -1,0 +1,1 @@
+"""Mekansal (Spatial) Motor paketi."""

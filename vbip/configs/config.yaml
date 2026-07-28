@@ -1,0 +1,142 @@
+# ============================================================
+# AI Retail Behavior Analysis Platform — Master Configuration
+# ============================================================
+# All values can be overridden via environment variables with
+# the prefix VBIP_ (e.g., VBIP_API_PORT=9000).
+# ============================================================
+
+# --- Application ---
+app:
+  name: "VBIP Behavior Analysis Platform"
+  version: "0.1.0"
+  env: "development"          # development | staging | production
+  debug: true
+
+# --- Logging ---
+logging:
+  level: "INFO"               # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  format: "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level:<8} | {name}:{function}:{line} | {message}"
+  dir: "./logs"
+  rotation: "1 day"           # daily log rotation
+  retention: "30 days"        # keep logs for 30 days
+  compression: "zip"
+  serialize: false            # true = JSON structured logs
+  enqueue: true               # thread-safe logging
+
+# --- Video Input ---
+video:
+  source: 0                   # 0 = webcam | rtsp://... | /path/to/file.mp4
+  width: 1920
+  height: 1080
+  fps: 30
+  buffer_size: 128            # frame queue max size
+  reconnect_delay: 5.0        # seconds before reconnect attempt
+  max_reconnect_attempts: 10
+
+# --- Detection ---
+detection:
+  model: "yolov8n.pt"         # YOLOv8 model variant
+  confidence: 0.5             # minimum confidence threshold
+  iou_threshold: 0.45         # NMS IOU threshold
+  classes: [0]                # COCO class IDs (0 = person)
+  img_size: 640               # inference image size
+  half_precision: false       # FP16 inference (GPU only)
+  max_detections: 50          # max detections per frame
+
+# --- Tracking ---
+tracking:
+  algorithm: "deepsort"       # deepsort | bytetrack
+  max_age: 30                 # frames before track deletion
+  min_hits: 3                 # minimum hits to confirm track
+  iou_threshold: 0.3          # tracking IOU threshold
+  max_cosine_distance: 0.4    # appearance matching threshold
+  nn_budget: 100              # gallery size per track
+  embedder: "mobilenet"       # mobilenet | torchreid
+
+# --- Pose Estimation ---
+pose:
+  enabled: true
+  model: "mediapipe"          # mediapipe | yolov8-pose
+  confidence: 0.5
+  min_tracking_confidence: 0.5
+  num_poses: 10               # max simultaneous poses
+  smooth_landmarks: true
+
+# --- Hand Detection ---
+hands:
+  enabled: true
+  model: "mediapipe"          # mediapipe
+  confidence: 0.5
+  min_tracking_confidence: 0.5
+  max_hands: 20               # max simultaneous hands
+  smooth_landmarks: true
+
+# --- Behavior Analysis ---
+behavior:
+  enabled: true
+  window_size: 90             # frames for temporal analysis
+  min_confidence: 0.6         # minimum behavior confidence
+  event_cooldown: 30          # frames between same event type
+  zones_enabled: false        # ROI zone-based analysis
+  zones: []                   # list of zone polygons
+
+# --- Risk Engine ---
+risk:
+  enabled: true
+  model_type: "rule_based"    # rule_based | ml_ensemble
+  ml_model_path: null         # path to trained ML model
+  update_interval: 15         # frames between risk recalculation
+  decay_rate: 0.95            # risk score exponential decay
+  thresholds:
+    low: 0.25
+    medium: 0.50
+    high: 0.75
+  weights:
+    pose_anomaly: 0.30
+    hand_activity: 0.25
+    movement_pattern: 0.20
+    dwell_time: 0.15
+    zone_violation: 0.10
+
+# --- Database ---
+database:
+  url: "sqlite:///./vbip.db"
+  echo: false                 # SQLAlchemy echo SQL
+  pool_size: 5
+  max_overflow: 10
+  pool_timeout: 30
+  pool_recycle: 1800
+
+# --- API ---
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  reload: true                # auto-reload in development
+  cors_origins:
+    - "http://localhost:8501"  # Streamlit dashboard
+    - "http://localhost:3000"
+  api_key: "changeme-generate-a-secure-key"
+  rate_limit: 100             # requests per minute
+
+# --- Dashboard ---
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  theme: "dark"
+  refresh_interval: 1.0       # seconds between data refresh
+  max_display_tracks: 50
+
+# --- GPU ---
+gpu:
+  device: "auto"              # auto | cpu | cuda | cuda:0
+  memory_fraction: 0.8        # max GPU memory fraction
+  benchmark: true             # cuDNN benchmark mode
+
+# --- Pipeline ---
+pipeline:
+  num_workers: 4              # thread pool size
+  queue_maxsize: 256          # max items in each queue
+  batch_size: 1               # frames per inference batch
+  skip_frames: 0              # process every N-th frame (0 = all)
+  warmup_frames: 10           # warmup frames before analysis
